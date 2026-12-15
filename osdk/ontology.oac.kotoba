@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-kg-appview
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.kgappview.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-kg-appview")
+  (:iri-base "https://itonami.cloud/ns/kg-appview#")
+
+  (class :kg-appview/TriplestoreNode
+    (:extends [:kotoba/Resource])
+    (:implements [:kg-appview/DomainGovernedArtifact])
+    (:primary-key :kg-appview/entityId)
+    (:required [:kg-appview/entityId :kg-appview/iri :kg-appview/label :kg-appview/nodeType :kg-appview/predicateCount :kg-appview/lastMaterializedAt])
+    (:invariant "Every TriplestoreNode must have a non-empty iri and a nodeType; predicateCount must be >= 0.")
+    (:meaning "Guards the integrity of materialized graph nodes"))
+
+  (class :kg-appview/TriplestoreEdge
+    (:extends [:kotoba/Resource])
+    (:implements [:kg-appview/DomainGovernedArtifact])
+    (:primary-key :kg-appview/entityId)
+    (:required [:kg-appview/entityId :kg-appview/predicateIri :kg-appview/subjectIri :kg-appview/objectIri :kg-appview/edgeWeight :kg-appview/lastMaterializedAt])
+    (:invariant "Every TriplestoreEdge subjectIri and objectIri must correspond to an existing TriplestoreNode iri in the store.")
+    (:meaning "Ensures edge endpoints resolve to existing nodes"))
+
+  (class :kg-appview/ColdStartSource
+    (:extends [:kotoba/Resource])
+    (:implements [:kg-appview/DomainGovernedArtifact])
+    (:primary-key :kg-appview/entityId)
+    (:required [:kg-appview/entityId :kg-appview/sourceKind :kg-appview/sourceUri :kg-appview/adrStage :kg-appview/isActive :kg-appview/loadedAt])
+    (:invariant "updateRejected must always be true on every SparqlEndpoint; any UPDATE keyword returns HTTP 403.")
+    (:meaning "Enforces the no-SPARQL-UPDATE constraint"))
+
+  (class :kg-appview/FirehoseStream
+    (:extends [:kotoba/Resource])
+    (:implements [:kg-appview/DomainGovernedArtifact])
+    (:primary-key :kg-appview/entityId)
+    (:required [:kg-appview/entityId :kg-appview/streamUrl :kg-appview/connectionState :kg-appview/reconnectAttempt :kg-appview/commitCount :kg-appview/lastCommitAt])
+    (:invariant "reconnectAttempt must be non-negative and monotonically non-decreasing within a single connection lifecycle; resets to 0 on successful recon")
+    (:meaning "Guards the exponential-backoff reconnect policy"))
+
+  (class :kg-appview/SparqlEndpoint
+    (:extends [:kotoba/Resource])
+    (:implements [:kg-appview/DomainGovernedArtifact])
+    (:primary-key :kg-appview/entityId)
+    (:required [:kg-appview/entityId :kg-appview/endpointPath :kg-appview/httpMethod :kg-appview/updateRejected :kg-appview/queryCount :kg-appview/lastQueryAt])
+    (:invariant "At most one ColdStartSource with sourceKind=projector-dir may be isActive=true at any given process startup.")
+    (:meaning "Prevents conflicting cold-start source activation"))
+
+  (class :kg-appview/XrpcFacade
+    (:extends [:kotoba/Resource])
+    (:implements [:kg-appview/DomainGovernedArtifact])
+    (:primary-key :kg-appview/entityId)
+    (:required [:kg-appview/entityId :kg-appview/xrpcPath :kg-appview/lexiconId :kg-appview/responseFormat :kg-appview/callCount :kg-appview/lastCallAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "ATProto XRPC endpoint conforming to the com.etzhayyim.kg.query lexicon, providing the same SPARQL behavior over a structured JSON envelope."))
+
+  (relation :kg-appview/nodeHasEdge
+    (:from :kg-appview/TriplestoreNode)
+    (:to :kg-appview/TriplestoreEdge)
+    (:foreign-key :kg-appview/entityId))
+
+  (relation :kg-appview/coldStartSourceMaterializesNode
+    (:from :kg-appview/ColdStartSource)
+    (:to :kg-appview/TriplestoreNode)
+    (:foreign-key :kg-appview/entityId))
+
+  (relation :kg-appview/firehoseStreamFeedsNode
+    (:from :kg-appview/FirehoseStream)
+    (:to :kg-appview/TriplestoreNode)
+    (:foreign-key :kg-appview/entityId))
+
+  (relation :kg-appview/sparqlEndpointServesNode
+    (:from :kg-appview/SparqlEndpoint)
+    (:to :kg-appview/TriplestoreNode)
+    (:foreign-key :kg-appview/entityId))
+
+  (relation :kg-appview/xrpcFacadeDelegatesToEndpoint
+    (:from :kg-appview/XrpcFacade)
+    (:to :kg-appview/SparqlEndpoint)
+    (:foreign-key :kg-appview/entityId))
+
+  (action :kg-appview/reload-projector-directory
+    (:target :kg-appview/ColdStartSource)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Re-loads all kg.node and kg.edge JSON files from a kg-projector out/ directory into the OxiGraph MemoryStore (K2.a cold-start path)."))
+
+  (action :kg-appview/replay-snapshot-bundle
+    (:target :kg-appview/ColdStartSource)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Replays a kg-projector bundle.jsonl (one record per line) into the triplestore as the K3.a substrate-anchored replay primitive."))
+
+  (action :kg-appview/connect-firehose-stream
+    (:target :kg-appview/FirehoseStream)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Opens a Jetstream WebSocket connection to the configured wss:// URL and begins ingesting com.etzhayyim.kg.* commits with exponential-backoff reconnect."))
+
+  (action :kg-appview/reject-sparql-update
+    (:target :kg-appview/SparqlEndpoint)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Enforces the read-only invariant by rejecting any SPARQL UPDATE keyword with HTTP 403."))
+
+  (action :kg-appview/validate-xrpc-lexicon
+    (:target :kg-appview/XrpcFacade)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Validates an incoming XRPC request envelope against the com.etzhayyim.kg.query lexicon schema before delegating to the SPARQL endpoint."))
+
+)

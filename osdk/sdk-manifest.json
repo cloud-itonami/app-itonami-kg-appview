@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-kg-appview-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiKgAppview",
+  "ontologySha256": "76406b965a3abfcddb4d21090fc3769203dea7de3da28609af41710bc6fa24d9",
+  "ontologyMetadataSha256": "cb6a06c4d91561657914832a585ef002d88b61bfb9612266758ddfb49df7d9ae",
+  "sdkTreeSha256": "c171ac6790deff6315484e0bfc8ffad53f35b3cc60c0ef0ee3244510a0e495a9",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "5e1b5b11d7181343cdddb7f90d7eeb9f68ebb77854247ba87b3878fce24de46f"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "f686cd58201fb8981c71c6684ec45d4ec9e9dca6b20df79f768e0f3e39078e50"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "f3b760f2863afccfeaefe863975acedb7230f5767a3c480b699e26cbaeb392d7"
+    },
+    {
+      "path": "sdk/ontology/actions/connectFirehoseStream.ts",
+      "sha256": "26667fb05250f6af08107eec5ec1001b1fe9dc2d44e4da3a41c002cef04a2168"
+    },
+    {
+      "path": "sdk/ontology/actions/rejectSparqlUpdate.ts",
+      "sha256": "7834bb84fc6734120086e8619736b5a53150a1f1bcf296e8a4472fe0c8213692"
+    },
+    {
+      "path": "sdk/ontology/actions/reloadProjectorDirectory.ts",
+      "sha256": "268ec34ed47193609fa6c7698d2b8323601606011813b6b15d039c3690e2d159"
+    },
+    {
+      "path": "sdk/ontology/actions/replaySnapshotBundle.ts",
+      "sha256": "b6512a08602b6688b7ae6ec1ab23b1e81b28e8c8c669fbba150dcc8702028f18"
+    },
+    {
+      "path": "sdk/ontology/actions/validateXrpcLexicon.ts",
+      "sha256": "4f8588db293c2f99b9c46309cec20a062aa825cb3c867c2c152935164d5f3c40"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "611584879088c7107c93c005031a4568549db81aa373faef78d08419cb133e84"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "d773a468bb9aa1ba886e758ad0219a375995f8bd79240b2c7ad03b0aaf39bbce"
+    },
+    {
+      "path": "sdk/ontology/objects/ColdStartSource.ts",
+      "sha256": "345a7cb2fb699cd7282d0af11102d2a8aaba15c8ec38f4f1b7b2578891fa0470"
+    },
+    {
+      "path": "sdk/ontology/objects/FirehoseStream.ts",
+      "sha256": "061a9025fd4f4d3a2eae82d6336013d5ddd760c14a823d2b01c790f4c1ab5d2b"
+    },
+    {
+      "path": "sdk/ontology/objects/SparqlEndpoint.ts",
+      "sha256": "7ff25fc4b6f2de1e3527f24fb837cc1db41ca308b9e36bdea0f51bc611fd010d"
+    },
+    {
+      "path": "sdk/ontology/objects/TriplestoreEdge.ts",
+      "sha256": "903d551ed61538443a23f7520fa7118b590926b0e5ceb527d397cbd7a8e03308"
+    },
+    {
+      "path": "sdk/ontology/objects/TriplestoreNode.ts",
+      "sha256": "ae2192d4617b73a5c3bc397a0edef9a5c888a5d33a79ce7b5a3b8a2e239fecd2"
+    },
+    {
+      "path": "sdk/ontology/objects/XrpcFacade.ts",
+      "sha256": "2328aa8409df0acfd2d0ed4cf0e29b8069a28441de68204fa3662905f90b48b7"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
