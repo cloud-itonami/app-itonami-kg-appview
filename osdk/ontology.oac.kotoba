@@ -2,115 +2,135 @@
 ; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
 ; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
 
-(ontology cloud.itonami.kgappview.ontology
+(ontology cloud.itonami.kgappviewlexicon.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-kg-appview")
-  (:iri-base "https://itonami.cloud/ns/kg-appview#")
+  (:iri-base "https://itonami.cloud/ns/kg-appview-lexicon#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :kg-appview/TriplestoreNode
+  (class :kg-appview-lexicon/ColdStartSource
     (:extends [:kotoba/Resource])
-    (:implements [:kg-appview/DomainGovernedArtifact])
-    (:primary-key :kg-appview/entityId)
-    (:required [:kg-appview/entityId :kg-appview/iri :kg-appview/label :kg-appview/nodeType :kg-appview/predicateCount :kg-appview/lastMaterializedAt])
-    (:invariant "Every TriplestoreNode must have a non-empty iri and a nodeType; predicateCount must be >= 0.")
-    (:meaning "Guards the integrity of materialized graph nodes"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kg-appview-lexicon/entityId)
+    (:required [:kg-appview-lexicon/entityId :kg-appview-lexicon/sourceKind :kg-appview-lexicon/sourcePath :kg-appview-lexicon/recordCount :kg-appview-lexicon/loadedAt :kg-appview-lexicon/isDefault])
+    (:invariant "A snapshot bundle replay must produce a deterministic MemoryStore state identical to the projector directory load for the same commit sequen")
+    (:meaning "governed-replay"))
 
-  (class :kg-appview/TriplestoreEdge
+  (class :kg-appview-lexicon/FirehoseStream
     (:extends [:kotoba/Resource])
-    (:implements [:kg-appview/DomainGovernedArtifact])
-    (:primary-key :kg-appview/entityId)
-    (:required [:kg-appview/entityId :kg-appview/predicateIri :kg-appview/subjectIri :kg-appview/objectIri :kg-appview/edgeWeight :kg-appview/lastMaterializedAt])
-    (:invariant "Every TriplestoreEdge subjectIri and objectIri must correspond to an existing TriplestoreNode iri in the store.")
-    (:meaning "Ensures edge endpoints resolve to existing nodes"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kg-appview-lexicon/entityId)
+    (:required [:kg-appview-lexicon/entityId :kg-appview-lexicon/streamUrl :kg-appview-lexicon/connectionState :kg-appview-lexicon/commitCount :kg-appview-lexicon/lastCommitAt :kg-appview-lexicon/backoffAttempt :kg-appview-lexicon/isEnabled])
+    (:invariant "The OxiGraph MemoryStore must not persist beyond process lifetime; no durable state, no centralized DB, no SPARQL UPDATE.")
+    (:meaning "lifecycle-boundary"))
 
-  (class :kg-appview/ColdStartSource
+  (class :kg-appview-lexicon/TriplestoreNode
     (:extends [:kotoba/Resource])
-    (:implements [:kg-appview/DomainGovernedArtifact])
-    (:primary-key :kg-appview/entityId)
-    (:required [:kg-appview/entityId :kg-appview/sourceKind :kg-appview/sourceUri :kg-appview/adrStage :kg-appview/isActive :kg-appview/loadedAt])
-    (:invariant "updateRejected must always be true on every SparqlEndpoint; any UPDATE keyword returns HTTP 403.")
-    (:meaning "Enforces the no-SPARQL-UPDATE constraint"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kg-appview-lexicon/entityId)
+    (:required [:kg-appview-lexicon/entityId :kg-appview-lexicon/iri :kg-appview-lexicon/nodeType :kg-appview-lexicon/predicateCount :kg-appview-lexicon/ingestedAt :kg-appview-lexicon/isValidated])
+    (:invariant "All XRPC queries must pass lexicon validation before execution; unvalidated lexicons are rejected at admission.")
+    (:meaning "access-control"))
 
-  (class :kg-appview/FirehoseStream
+  (class :kg-appview-lexicon/TriplestoreEdge
     (:extends [:kotoba/Resource])
-    (:implements [:kg-appview/DomainGovernedArtifact])
-    (:primary-key :kg-appview/entityId)
-    (:required [:kg-appview/entityId :kg-appview/streamUrl :kg-appview/connectionState :kg-appview/reconnectAttempt :kg-appview/commitCount :kg-appview/lastCommitAt])
-    (:invariant "reconnectAttempt must be non-negative and monotonically non-decreasing within a single connection lifecycle; resets to 0 on successful recon")
-    (:meaning "Guards the exponential-backoff reconnect policy"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kg-appview-lexicon/entityId)
+    (:required [:kg-appview-lexicon/entityId :kg-appview-lexicon/predicateIri :kg-appview-lexicon/objectValue :kg-appview-lexicon/ingestedAt :kg-appview-lexicon/isValidated])
+    (:invariant "WebSocket reconnection must use exponential backoff; the backoffAttempt counter must never exceed the configured maximum before entering ter")
+    (:meaning "resilience-policy"))
 
-  (class :kg-appview/SparqlEndpoint
+  (class :kg-appview-lexicon/SparqlEndpoint
     (:extends [:kotoba/Resource])
-    (:implements [:kg-appview/DomainGovernedArtifact])
-    (:primary-key :kg-appview/entityId)
-    (:required [:kg-appview/entityId :kg-appview/endpointPath :kg-appview/httpMethod :kg-appview/updateRejected :kg-appview/queryCount :kg-appview/lastQueryAt])
-    (:invariant "At most one ColdStartSource with sourceKind=projector-dir may be isActive=true at any given process startup.")
-    (:meaning "Prevents conflicting cold-start source activation"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kg-appview-lexicon/entityId)
+    (:required [:kg-appview-lexicon/entityId :kg-appview-lexicon/endpointPath :kg-appview-lexicon/supportedMethods :kg-appview-lexicon/updateRejected :kg-appview-lexicon/requestCount :kg-appview-lexicon/lastRequestAt])
+    (:invariant "Each TriplestoreNode IRI must be unique within the MemoryStore; duplicate IRIs from different sources must be merged, not duplicated.")
+    (:meaning "identity-invariant"))
 
-  (class :kg-appview/XrpcFacade
+  (class :kg-appview-lexicon/XrpcFacade
     (:extends [:kotoba/Resource])
-    (:implements [:kg-appview/DomainGovernedArtifact])
-    (:primary-key :kg-appview/entityId)
-    (:required [:kg-appview/entityId :kg-appview/xrpcPath :kg-appview/lexiconId :kg-appview/responseFormat :kg-appview/callCount :kg-appview/lastCallAt])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kg-appview-lexicon/entityId)
+    (:required [:kg-appview-lexicon/entityId :kg-appview-lexicon/lexiconId :kg-appview-lexicon/facadePath :kg-appview-lexicon/lexiconValidated :kg-appview-lexicon/requestCount])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "ATProto XRPC endpoint conforming to the com.etzhayyim.kg.query lexicon, providing the same SPARQL behavior over a structured JSON envelope."))
+    (:meaning "ATProto XRPC facade endpoint exposing com.etzhayyim.kg.query with the same SPARQL semantics, providing a lexicon-governed query interface over the Knowledge Graph."))
 
-  (relation :kg-appview/nodeHasEdge
-    (:from :kg-appview/TriplestoreNode)
-    (:to :kg-appview/TriplestoreEdge)
-    (:foreign-key :kg-appview/entityId))
+  (relation :kg-appview-lexicon/sourceIngestsNode
+    (:from :kg-appview-lexicon/ColdStartSource)
+    (:to :kg-appview-lexicon/TriplestoreNode)
+    (:foreign-key :kg-appview-lexicon/entityId))
 
-  (relation :kg-appview/coldStartSourceMaterializesNode
-    (:from :kg-appview/ColdStartSource)
-    (:to :kg-appview/TriplestoreNode)
-    (:foreign-key :kg-appview/entityId))
+  (relation :kg-appview-lexicon/sourceIngestsEdge
+    (:from :kg-appview-lexicon/ColdStartSource)
+    (:to :kg-appview-lexicon/TriplestoreEdge)
+    (:foreign-key :kg-appview-lexicon/entityId))
 
-  (relation :kg-appview/firehoseStreamFeedsNode
-    (:from :kg-appview/FirehoseStream)
-    (:to :kg-appview/TriplestoreNode)
-    (:foreign-key :kg-appview/entityId))
+  (relation :kg-appview-lexicon/nodeConnectedByEdge
+    (:from :kg-appview-lexicon/TriplestoreNode)
+    (:to :kg-appview-lexicon/TriplestoreEdge)
+    (:foreign-key :kg-appview-lexicon/entityId))
 
-  (relation :kg-appview/sparqlEndpointServesNode
-    (:from :kg-appview/SparqlEndpoint)
-    (:to :kg-appview/TriplestoreNode)
-    (:foreign-key :kg-appview/entityId))
+  (relation :kg-appview-lexicon/firehoseUpdatesNode
+    (:from :kg-appview-lexicon/FirehoseStream)
+    (:to :kg-appview-lexicon/TriplestoreNode)
+    (:foreign-key :kg-appview-lexicon/entityId))
 
-  (relation :kg-appview/xrpcFacadeDelegatesToEndpoint
-    (:from :kg-appview/XrpcFacade)
-    (:to :kg-appview/SparqlEndpoint)
-    (:foreign-key :kg-appview/entityId))
+  (relation :kg-appview-lexicon/sparqlEndpointServesNode
+    (:from :kg-appview-lexicon/SparqlEndpoint)
+    (:to :kg-appview-lexicon/TriplestoreNode)
+    (:foreign-key :kg-appview-lexicon/entityId))
 
-  (action :kg-appview/reload-projector-directory
-    (:target :kg-appview/ColdStartSource)
+  (cross-relation :kg-appview-lexicon/kgAppviewLexiconToRepositoryAnchor
+    (:from :kg-appview-lexicon/ColdStartSource)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :kg-appview-lexicon/repositoryAnchorId))
+
+  (cross-relation :kg-appview-lexicon/kgAppviewLexiconToCanonicalParent
+    (:from :kg-appview-lexicon/ColdStartSource)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :kg-appview-lexicon/canonicalTargetId))
+
+  (action :kg-appview-lexicon/connect-firehose-stream
+    (:target :kg-appview-lexicon/FirehoseStream)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Re-loads all kg.node and kg.edge JSON files from a kg-projector out/ directory into the OxiGraph MemoryStore (K2.a cold-start path)."))
+    (:meaning "Initiates a Jetstream WebSocket connection to the specified wss:// endpoint, enabling live com.etzhayyim.kg.* commit ingestion into the OxiGraph MemoryStore with exponential backof"))
 
-  (action :kg-appview/replay-snapshot-bundle
-    (:target :kg-appview/ColdStartSource)
+  (action :kg-appview-lexicon/reject-sparql-update
+    (:target :kg-appview-lexicon/SparqlEndpoint)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Replays a kg-projector bundle.jsonl (one record per line) into the triplestore as the K3.a substrate-anchored replay primitive."))
+    (:meaning "Enforces the read-only SPARQL policy by rejecting any request containing UPDATE keywords (INSERT, DELETE, LOAD, CLEAR, DROP, GRAPH) with HTTP 403, preserving the ephemeral no-durab"))
 
-  (action :kg-appview/connect-firehose-stream
-    (:target :kg-appview/FirehoseStream)
+  (action :kg-appview-lexicon/reload-projector-directory
+    (:target :kg-appview-lexicon/ColdStartSource)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Opens a Jetstream WebSocket connection to the configured wss:// URL and begins ingesting com.etzhayyim.kg.* commits with exponential-backoff reconnect."))
+    (:meaning "Re-ingests all kg.node and kg.edge records from the specified kg-projector out/ directory tree into the OxiGraph MemoryStore, replacing any previously loaded data (K2.a default beh"))
 
-  (action :kg-appview/reject-sparql-update
-    (:target :kg-appview/SparqlEndpoint)
+  (action :kg-appview-lexicon/replay-snapshot-bundle
+    (:target :kg-appview-lexicon/ColdStartSource)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Enforces the read-only invariant by rejecting any SPARQL UPDATE keyword with HTTP 403."))
+    (:meaning "Loads a kg-projector bundle.jsonl file (one record per line) into the MemoryStore as a substrate-anchored replay primitive (K3.a path), enabling deterministic state reconstruction."))
 
-  (action :kg-appview/validate-xrpc-lexicon
-    (:target :kg-appview/XrpcFacade)
+  (action :kg-appview-lexicon/validate-xrpc-lexicon
+    (:target :kg-appview-lexicon/XrpcFacade)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Validates an incoming XRPC request envelope against the com.etzhayyim.kg.query lexicon schema before delegating to the SPARQL endpoint."))
+    (:meaning "Runs lexicon validation against the com.etzhayyim.kg.query ATProto XRPC definition, computing a SHA-256 validation digest and updating the lexiconValidated flag to bind VALIDATE_ON"))
 
 )

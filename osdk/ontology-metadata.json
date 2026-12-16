@@ -2,7 +2,7 @@
   "actionTypes": {
     "connect-firehose-stream": {
       "apiName": "connect-firehose-stream",
-      "description": "Opens a Jetstream WebSocket connection to the configured wss:// URL and begins ingesting com.etzhayyim.kg.* commits with exponential-backoff reconnect.",
+      "description": "Initiates a Jetstream WebSocket connection to the specified wss:// endpoint, enabling live com.etzhayyim.kg.* commit ingestion into the OxiGraph MemoryStore with exponential backof",
       "displayName": "Connect Firehose Stream",
       "operations": [
         {
@@ -11,13 +11,31 @@
         }
       ],
       "parameters": {
+        "backoffAttempt": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "BackoffAttempt",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "commitCount": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
           "displayName": "CommitCount",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
         "connectionState": {
@@ -118,6 +136,15 @@
             }
           }
         },
+        "isEnabled": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsEnabled",
+          "required": false,
+          "typeClasses": []
+        },
         "lastCommitAt": {
           "dataType": {
             "type": "timestamp"
@@ -127,13 +154,22 @@
           "required": false,
           "typeClasses": []
         },
-        "reconnectAttempt": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "ReconnectAttempt",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "streamUrl": {
@@ -169,7 +205,7 @@
     },
     "reject-sparql-update": {
       "apiName": "reject-sparql-update",
-      "description": "Enforces the read-only invariant by rejecting any SPARQL UPDATE keyword with HTTP 403.",
+      "description": "Enforces the read-only SPARQL policy by rejecting any request containing UPDATE keywords (INSERT, DELETE, LOAD, CLEAR, DROP, GRAPH) with HTTP 403, preserving the ephemeral no-durab",
       "displayName": "Reject SPARQL Update",
       "operations": [
         {
@@ -178,6 +214,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -276,31 +321,49 @@
             }
           }
         },
-        "httpMethod": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "HttpMethod",
-          "required": true,
-          "typeClasses": []
-        },
-        "lastQueryAt": {
+        "lastRequestAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "LastQueryAt",
+          "displayName": "LastRequestAt",
           "required": false,
           "typeClasses": []
         },
-        "queryCount": {
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "requestCount": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
-          "displayName": "QueryCount",
+          "displayName": "RequestCount",
           "required": false,
+          "typeClasses": []
+        },
+        "supportedMethods": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SupportedMethods",
+          "required": true,
           "typeClasses": []
         },
         "updateRejected": {
@@ -336,7 +399,7 @@
     },
     "reload-projector-directory": {
       "apiName": "reload-projector-directory",
-      "description": "Re-loads all kg.node and kg.edge JSON files from a kg-projector out/ directory into the OxiGraph MemoryStore (K2.a cold-start path).",
+      "description": "Re-ingests all kg.node and kg.edge records from the specified kg-projector out/ directory tree into the OxiGraph MemoryStore, replacing any previously loaded data (K2.a default beh",
       "displayName": "Reload Projector Directory",
       "operations": [
         {
@@ -345,13 +408,13 @@
         }
       ],
       "parameters": {
-        "adrStage": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "AdrStage",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -443,12 +506,12 @@
             }
           }
         },
-        "isActive": {
+        "isDefault": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsActive",
+          "displayName": "IsDefault",
           "required": false,
           "typeClasses": []
         },
@@ -461,6 +524,33 @@
           "required": false,
           "typeClasses": []
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "recordCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "RecordCount",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
         "sourceKind": {
           "dataType": {
             "type": "string"
@@ -470,12 +560,12 @@
           "required": true,
           "typeClasses": []
         },
-        "sourceUri": {
+        "sourcePath": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SourceUri",
+          "displayName": "SourcePath",
           "required": true,
           "typeClasses": []
         },
@@ -503,7 +593,7 @@
     },
     "replay-snapshot-bundle": {
       "apiName": "replay-snapshot-bundle",
-      "description": "Replays a kg-projector bundle.jsonl (one record per line) into the triplestore as the K3.a substrate-anchored replay primitive.",
+      "description": "Loads a kg-projector bundle.jsonl file (one record per line) into the MemoryStore as a substrate-anchored replay primitive (K3.a path), enabling deterministic state reconstruction.",
       "displayName": "Replay Snapshot Bundle",
       "operations": [
         {
@@ -512,13 +602,13 @@
         }
       ],
       "parameters": {
-        "adrStage": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "AdrStage",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -610,12 +700,12 @@
             }
           }
         },
-        "isActive": {
+        "isDefault": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsActive",
+          "displayName": "IsDefault",
           "required": false,
           "typeClasses": []
         },
@@ -628,6 +718,33 @@
           "required": false,
           "typeClasses": []
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "recordCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "RecordCount",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
         "sourceKind": {
           "dataType": {
             "type": "string"
@@ -637,12 +754,12 @@
           "required": true,
           "typeClasses": []
         },
-        "sourceUri": {
+        "sourcePath": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SourceUri",
+          "displayName": "SourcePath",
           "required": true,
           "typeClasses": []
         },
@@ -670,7 +787,7 @@
     },
     "validate-xrpc-lexicon": {
       "apiName": "validate-xrpc-lexicon",
-      "description": "Validates an incoming XRPC request envelope against the com.etzhayyim.kg.query lexicon schema before delegating to the SPARQL endpoint.",
+      "description": "Runs lexicon validation against the com.etzhayyim.kg.query ATProto XRPC definition, computing a SHA-256 validation digest and updating the lexiconValidated flag to bind VALIDATE_ON",
       "displayName": "Validate XRPC Lexicon",
       "operations": [
         {
@@ -679,12 +796,12 @@
         }
       ],
       "parameters": {
-        "callCount": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "CallCount",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -742,6 +859,15 @@
             }
           }
         },
+        "facadePath": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "FacadePath",
+          "required": true,
+          "typeClasses": []
+        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -777,15 +903,6 @@
             }
           }
         },
-        "lastCallAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "LastCallAt",
-          "required": false,
-          "typeClasses": []
-        },
         "lexiconId": {
           "dataType": {
             "type": "string"
@@ -795,13 +912,40 @@
           "required": true,
           "typeClasses": []
         },
-        "responseFormat": {
+        "lexiconValidated": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "LexiconValidated",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ResponseFormat",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "requestCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "RequestCount",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -821,15 +965,6 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
-        },
-        "xrpcPath": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "XrpcPath",
-          "required": true,
-          "typeClasses": []
         }
       },
       "rid": "ri.action.validate-xrpc-lexicon",
@@ -838,117 +973,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-kg-appview under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "ColdStartSource": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -957,11 +1084,37 @@
       },
       "linkTypes": [
         {
-          "apiName": "materializedNodes",
+          "apiName": "ingestedNodes",
           "cardinality": "MANY",
-          "displayName": "materializedNodes",
-          "linkTypeRid": "ri.ColdStartSource.cold-start-source-materializes-node.TriplestoreNode",
+          "displayName": "ingestedNodes",
+          "linkTypeRid": "ri.ColdStartSource.source-ingests-node.TriplestoreNode",
           "objectTypeApiName": "TriplestoreNode",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "ingestedEdges",
+          "cardinality": "MANY",
+          "displayName": "ingestedEdges",
+          "linkTypeRid": "ri.ColdStartSource.source-ingests-edge.TriplestoreEdge",
+          "objectTypeApiName": "TriplestoreEdge",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.kg-appview-lexicon-to-repository-anchor.ColdStartSource",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.kg-appview-lexicon-to-canonical-parent.ColdStartSource",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -969,8 +1122,8 @@
         "aliases": [],
         "apiName": "ColdStartSource",
         "datasources": [],
-        "description": "A source used to bootstrap the in-memory triplestore at startup (K2.a projector directory, K3.a snapshot bundle, or K2.c firehose).",
-        "displayName": "Cold-Start Source",
+        "description": "A cold-start ingestion source for the OxiGraph MemoryStore, representing one of the three substrate-anchored loading paths defined in ADR-2605190900 (K2.a projector directory, K3.a",
+        "displayName": "Cold Start Source",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -979,12 +1132,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "adrStage": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "AdrStage",
-            "rid": "ri.ColdStartSource.adrStage",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ColdStartSource.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1051,12 +1204,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isActive": {
+          "isDefault": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsActive",
-            "rid": "ri.ColdStartSource.isActive",
+            "displayName": "IsDefault",
+            "rid": "ri.ColdStartSource.isDefault",
             "status": {
               "type": "active"
             },
@@ -1075,6 +1228,42 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ColdStartSource.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "recordCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "RecordCount",
+            "rid": "ri.ColdStartSource.recordCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ColdStartSource.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "sourceKind": {
             "dataType": {
               "type": "string"
@@ -1087,12 +1276,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sourceUri": {
+          "sourcePath": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SourceUri",
-            "rid": "ri.ColdStartSource.sourceUri",
+            "displayName": "SourcePath",
+            "rid": "ri.ColdStartSource.sourcePath",
             "status": {
               "type": "active"
             },
@@ -1133,7 +1322,7 @@
     "FirehoseStream": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1142,10 +1331,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "fedNodes",
+          "apiName": "updatedNodes",
           "cardinality": "MANY",
-          "displayName": "fedNodes",
-          "linkTypeRid": "ri.FirehoseStream.firehose-stream-feeds-node.TriplestoreNode",
+          "displayName": "updatedNodes",
+          "linkTypeRid": "ri.FirehoseStream.firehose-updates-node.TriplestoreNode",
           "objectTypeApiName": "TriplestoreNode",
           "status": "ACTIVE"
         }
@@ -1154,8 +1343,8 @@
         "aliases": [],
         "apiName": "FirehoseStream",
         "datasources": [],
-        "description": "A Jetstream-format WebSocket connection emitting com.etzhayyim.kg.* commits for live graph updates (K2.c path).",
-        "displayName": "Jetstream Firehose Stream",
+        "description": "A Jetstream-format WebSocket connection emitting com.etzhayyim.kg.* commits for live graph updates (K2.c path). Tracks connection lifecycle, backoff state, and commit throughput.",
+        "displayName": "Firehose Stream",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1164,6 +1353,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "backoffAttempt": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "BackoffAttempt",
+            "rid": "ri.FirehoseStream.backoffAttempt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.FirehoseStream.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "commitCount": {
             "dataType": {
               "type": "integer"
@@ -1248,6 +1461,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "isEnabled": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsEnabled",
+            "rid": "ri.FirehoseStream.isEnabled",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "lastCommitAt": {
             "dataType": {
               "type": "timestamp"
@@ -1260,12 +1485,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "reconnectAttempt": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "ReconnectAttempt",
-            "rid": "ri.FirehoseStream.reconnectAttempt",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.FirehoseStream.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.FirehoseStream.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1318,7 +1555,7 @@
     "SparqlEndpoint": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1327,20 +1564,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "queriedNodes",
+          "apiName": "servedNodes",
           "cardinality": "MANY",
-          "displayName": "queriedNodes",
+          "displayName": "servedNodes",
           "linkTypeRid": "ri.SparqlEndpoint.sparql-endpoint-serves-node.TriplestoreNode",
           "objectTypeApiName": "TriplestoreNode",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "facade",
-          "cardinality": "ONE",
-          "displayName": "facade",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.XrpcFacade.xrpc-facade-delegates-to-endpoint.SparqlEndpoint",
-          "objectTypeApiName": "XrpcFacade",
           "status": "ACTIVE"
         }
       ],
@@ -1348,7 +1576,7 @@
         "aliases": [],
         "apiName": "SparqlEndpoint",
         "datasources": [],
-        "description": "An HTTP surface exposing SPARQL 1.1 Protocol queries (SELECT, ASK, CONSTRUCT, DESCRIBE) over the in-memory graph.",
+        "description": "The HTTP-exposed SPARQL 1.1 Protocol endpoint supporting SELECT, ASK, CONSTRUCT, and DESCRIBE operations. UPDATE keywords are rejected with HTTP 403.",
         "displayName": "SPARQL Endpoint",
         "icon": {
           "color": "#2D72D2",
@@ -1358,6 +1586,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SparqlEndpoint.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1430,36 +1670,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "httpMethod": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "HttpMethod",
-            "rid": "ri.SparqlEndpoint.httpMethod",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "lastQueryAt": {
+          "lastRequestAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "LastQueryAt",
-            "rid": "ri.SparqlEndpoint.lastQueryAt",
+            "displayName": "LastRequestAt",
+            "rid": "ri.SparqlEndpoint.lastRequestAt",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "queryCount": {
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SparqlEndpoint.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SparqlEndpoint.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "requestCount": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "QueryCount",
-            "rid": "ri.SparqlEndpoint.queryCount",
+            "displayName": "RequestCount",
+            "rid": "ri.SparqlEndpoint.requestCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "supportedMethods": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SupportedMethods",
+            "rid": "ri.SparqlEndpoint.supportedMethods",
             "status": {
               "type": "active"
             },
@@ -1512,7 +1776,7 @@
     "TriplestoreEdge": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1521,11 +1785,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "subjectNode",
+          "apiName": "ingestingSource",
           "cardinality": "ONE",
-          "displayName": "subjectNode",
+          "displayName": "ingestingSource",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.TriplestoreNode.node-has-edge.TriplestoreEdge",
+          "linkTypeRid": "ri.ColdStartSource.source-ingests-edge.TriplestoreEdge",
+          "objectTypeApiName": "ColdStartSource",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "connectedNode",
+          "cardinality": "ONE",
+          "displayName": "connectedNode",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.TriplestoreNode.node-connected-by-edge.TriplestoreEdge",
           "objectTypeApiName": "TriplestoreNode",
           "status": "ACTIVE"
         }
@@ -1534,8 +1807,8 @@
         "aliases": [],
         "apiName": "TriplestoreEdge",
         "datasources": [],
-        "description": "A predicate edge connecting two nodes, materialized from kg.edge records.",
-        "displayName": "Graph Edge",
+        "description": "A predicate edge connecting two nodes in the OxiGraph triplestore, representing a kg.edge record with subject-predicate-object triple semantics.",
+        "displayName": "Triplestore Edge",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1544,24 +1817,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "createdAt": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "CreatedAt",
-            "rid": "ri.TriplestoreEdge.createdAt",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.TriplestoreEdge.canonicalTargetId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "edgeWeight": {
+          "createdAt": {
             "dataType": {
-              "type": "double"
+              "type": "timestamp"
             },
-            "displayName": "EdgeWeight",
-            "rid": "ri.TriplestoreEdge.edgeWeight",
+            "displayName": "CreatedAt",
+            "rid": "ri.TriplestoreEdge.createdAt",
             "status": {
               "type": "active"
             },
@@ -1616,24 +1889,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastMaterializedAt": {
+          "ingestedAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "LastMaterializedAt",
-            "rid": "ri.TriplestoreEdge.lastMaterializedAt",
+            "displayName": "IngestedAt",
+            "rid": "ri.TriplestoreEdge.ingestedAt",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "objectIri": {
+          "isValidated": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsValidated",
+            "rid": "ri.TriplestoreEdge.isValidated",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "objectValue": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ObjectIri",
-            "rid": "ri.TriplestoreEdge.objectIri",
+            "displayName": "ObjectValue",
+            "rid": "ri.TriplestoreEdge.objectValue",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.TriplestoreEdge.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1652,12 +1949,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "subjectIri": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SubjectIri",
-            "rid": "ri.TriplestoreEdge.subjectIri",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.TriplestoreEdge.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1698,7 +1995,7 @@
     "TriplestoreNode": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1707,35 +2004,35 @@
       },
       "linkTypes": [
         {
-          "apiName": "outgoingEdges",
-          "cardinality": "MANY",
-          "displayName": "outgoingEdges",
-          "linkTypeRid": "ri.TriplestoreNode.node-has-edge.TriplestoreEdge",
-          "objectTypeApiName": "TriplestoreEdge",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "source",
+          "apiName": "ingestingSource",
           "cardinality": "ONE",
-          "displayName": "source",
+          "displayName": "ingestingSource",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.ColdStartSource.cold-start-source-materializes-node.TriplestoreNode",
+          "linkTypeRid": "ri.ColdStartSource.source-ingests-node.TriplestoreNode",
           "objectTypeApiName": "ColdStartSource",
           "status": "ACTIVE"
         },
         {
-          "apiName": "stream",
+          "apiName": "outgoingEdges",
+          "cardinality": "MANY",
+          "displayName": "outgoingEdges",
+          "linkTypeRid": "ri.TriplestoreNode.node-connected-by-edge.TriplestoreEdge",
+          "objectTypeApiName": "TriplestoreEdge",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "updatingStream",
           "cardinality": "ONE",
-          "displayName": "stream",
+          "displayName": "updatingStream",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.FirehoseStream.firehose-stream-feeds-node.TriplestoreNode",
+          "linkTypeRid": "ri.FirehoseStream.firehose-updates-node.TriplestoreNode",
           "objectTypeApiName": "FirehoseStream",
           "status": "ACTIVE"
         },
         {
-          "apiName": "endpoint",
+          "apiName": "servingEndpoint",
           "cardinality": "ONE",
-          "displayName": "endpoint",
+          "displayName": "servingEndpoint",
           "foreignKeyPropertyApiName": "entityId",
           "linkTypeRid": "ri.SparqlEndpoint.sparql-endpoint-serves-node.TriplestoreNode",
           "objectTypeApiName": "SparqlEndpoint",
@@ -1746,8 +2043,8 @@
         "aliases": [],
         "apiName": "TriplestoreNode",
         "datasources": [],
-        "description": "A subject or object node materialized in the OxiGraph in-memory triplestore from kg.node records.",
-        "displayName": "Graph Node",
+        "description": "A subject or object node in the OxiGraph in-memory triplestore, representing a kg.node record from the etzhayyim Knowledge Graph projector output.",
+        "displayName": "Triplestore Node",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1756,6 +2053,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.TriplestoreNode.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1816,6 +2125,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ingestedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "IngestedAt",
+            "rid": "ri.TriplestoreNode.ingestedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "iri": {
             "dataType": {
               "type": "string"
@@ -1828,24 +2149,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "label": {
+          "isValidated": {
             "dataType": {
-              "type": "string"
+              "type": "boolean"
             },
-            "displayName": "Label",
-            "rid": "ri.TriplestoreNode.label",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "lastMaterializedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "LastMaterializedAt",
-            "rid": "ri.TriplestoreNode.lastMaterializedAt",
+            "displayName": "IsValidated",
+            "rid": "ri.TriplestoreNode.isValidated",
             "status": {
               "type": "active"
             },
@@ -1864,12 +2173,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.TriplestoreNode.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "predicateCount": {
             "dataType": {
               "type": "integer"
             },
             "displayName": "PredicateCount",
             "rid": "ri.TriplestoreNode.predicateCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.TriplestoreNode.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1910,28 +2243,19 @@
     "XrpcFacade": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
           "propertiesV2": {}
         }
       },
-      "linkTypes": [
-        {
-          "apiName": "delegatedEndpoints",
-          "cardinality": "MANY",
-          "displayName": "delegatedEndpoints",
-          "linkTypeRid": "ri.XrpcFacade.xrpc-facade-delegates-to-endpoint.SparqlEndpoint",
-          "objectTypeApiName": "SparqlEndpoint",
-          "status": "ACTIVE"
-        }
-      ],
+      "linkTypes": [],
       "objectType": {
         "aliases": [],
         "apiName": "XrpcFacade",
         "datasources": [],
-        "description": "ATProto XRPC endpoint conforming to the com.etzhayyim.kg.query lexicon, providing the same SPARQL behavior over a structured JSON envelope.",
+        "description": "ATProto XRPC facade endpoint exposing com.etzhayyim.kg.query with the same SPARQL semantics, providing a lexicon-governed query interface over the Knowledge Graph.",
         "displayName": "XRPC Facade",
         "icon": {
           "color": "#2D72D2",
@@ -1941,12 +2265,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "callCount": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "CallCount",
-            "rid": "ri.XrpcFacade.callCount",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.XrpcFacade.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -2001,24 +2325,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "governanceStatus": {
+          "facadePath": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "GovernanceStatus",
-            "rid": "ri.XrpcFacade.governanceStatus",
+            "displayName": "FacadePath",
+            "rid": "ri.XrpcFacade.facadePath",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastCallAt": {
+          "governanceStatus": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "LastCallAt",
-            "rid": "ri.XrpcFacade.lastCallAt",
+            "displayName": "GovernanceStatus",
+            "rid": "ri.XrpcFacade.governanceStatus",
             "status": {
               "type": "active"
             },
@@ -2037,12 +2361,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "responseFormat": {
+          "lexiconValidated": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "LexiconValidated",
+            "rid": "ri.XrpcFacade.lexiconValidated",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ResponseFormat",
-            "rid": "ri.XrpcFacade.responseFormat",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.XrpcFacade.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.XrpcFacade.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "requestCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "RequestCount",
+            "rid": "ri.XrpcFacade.requestCount",
             "status": {
               "type": "active"
             },
@@ -2072,18 +2432,6 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
-          },
-          "xrpcPath": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "XrpcPath",
-            "rid": "ri.XrpcFacade.xrpcPath",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
           }
         },
         "rid": "ri.XrpcFacade",
@@ -2091,54 +2439,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "kgAppviewLexiconGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "kgAppviewLexiconGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.kg-appview-lexicon-to-repository-anchor.ColdStartSource",
+          "objectTypeApiName": "ColdStartSource",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "kgAppviewLexiconDomainItems",
+          "cardinality": "MANY",
+          "displayName": "kgAppviewLexiconDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.kg-appview-lexicon-to-canonical-parent.ColdStartSource",
+          "objectTypeApiName": "ColdStartSource",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiKgAppview",
-    "description": "Ephemeral in-memory SPARQL AppView ontology for the etzhayyim Knowledge Graph, covering triplestore nodes, edges, cold-start sources, live-update firehose streams, and SPARQL query surfaces.",
+    "description": "Ephemeral in-memory SPARQL AppView ontology for the etzhayyim Knowledge Graph, governing cold-start ingestion, live firehose streaming, triplestore topology, and XRPC lexicon validation across ADR-260",
     "displayName": "Etzhayyim Knowledge Graph AppView",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-kg-appview-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

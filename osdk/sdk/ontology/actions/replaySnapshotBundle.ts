@@ -11,10 +11,10 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace replaySnapshotBundle {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    adrStage: {
-      displayName: 'AdrStage';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -47,8 +47,8 @@ export namespace replaySnapshotBundle {
       nullable: false;
       type: 'string';
     };
-    isActive: {
-      displayName: 'IsActive';
+    isDefault: {
+      displayName: 'IsDefault';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
@@ -59,14 +59,32 @@ export namespace replaySnapshotBundle {
       nullable: true;
       type: 'timestamp';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    recordCount: {
+      displayName: 'RecordCount';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     sourceKind: {
       displayName: 'SourceKind';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    sourceUri: {
-      displayName: 'SourceUri';
+    sourcePath: {
+      displayName: 'SourcePath';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -86,10 +104,10 @@ export namespace replaySnapshotBundle {
   };
 
   /**
-   * Replays a kg-projector bundle.jsonl (one record per line) into the triplestore as the K3.a substrate-anchored replay primitive.
+   * Loads a kg-projector bundle.jsonl file (one record per line) into the MemoryStore as a substrate-anchored replay primitive (K3.a path), enabling deterministic state reconstruction.
    */
   export interface Params {
-    readonly adrStage: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -101,13 +119,19 @@ export namespace replaySnapshotBundle {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isDefault?: ActionParam.PrimitiveType<'boolean'> | null;
 
     readonly loadedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly recordCount: ActionParam.PrimitiveType<'integer'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly sourceKind: ActionParam.PrimitiveType<'string'>;
 
-    readonly sourceUri: ActionParam.PrimitiveType<'string'>;
+    readonly sourcePath: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace replaySnapshotBundle {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Replays a kg-projector bundle.jsonl (one record per line) into the triplestore as the K3.a substrate-anchored replay primitive.
+     * Loads a kg-projector bundle.jsonl file (one record per line) into the MemoryStore as a substrate-anchored replay primitive (K3.a path), enabling deterministic state reconstruction.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: replaySnapshotBundle.Params,
@@ -132,29 +156,32 @@ export namespace replaySnapshotBundle {
 }
 
 /**
- * Replays a kg-projector bundle.jsonl (one record per line) into the triplestore as the K3.a substrate-anchored replay primitive.
+ * Loads a kg-projector bundle.jsonl file (one record per line) into the MemoryStore as a substrate-anchored replay primitive (K3.a path), enabling deterministic state reconstruction.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} adrStage
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isDefault]
  * @param {ActionParam.PrimitiveType<"timestamp">} [loadedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"integer">} recordCount
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} sourceKind
- * @param {ActionParam.PrimitiveType<"string">} sourceUri
+ * @param {ActionParam.PrimitiveType<"string">} sourcePath
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface replaySnapshotBundle extends ActionDefinition<replaySnapshotBundle.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'replaySnapshotBundle';
-    description: 'Replays a kg-projector bundle.jsonl (one record per line) into the triplestore as the K3.a substrate-anchored replay primitive.';
+    description: 'Loads a kg-projector bundle.jsonl file (one record per line) into the MemoryStore as a substrate-anchored replay primitive (K3.a path), enabling deterministic state reconstruction.';
     displayName: 'Replay Snapshot Bundle';
     modifiedEntities: {
       ColdStartSource: {

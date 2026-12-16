@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,122 +34,118 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-kg-appview under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
 
-export const objTriplestoreNode = defineObject({
-  apiName: "TriplestoreNode",
-  displayName: "Graph Node",
-  pluralDisplayName: "Graph Nodes",
-  description: "A subject or object node materialized in the OxiGraph in-memory triplestore from kg.node records.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    iri: str(),
-    label: str(),
-    nodeType: str(),
-    predicateCount: int(),
-    lastMaterializedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objTriplestoreEdge = defineObject({
-  apiName: "TriplestoreEdge",
-  displayName: "Graph Edge",
-  pluralDisplayName: "Graph Edges",
-  description: "A predicate edge connecting two nodes, materialized from kg.edge records.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    predicateIri: str(),
-    subjectIri: str(),
-    objectIri: str(),
-    edgeWeight: dbl(),
-    lastMaterializedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
 export const objColdStartSource = defineObject({
   apiName: "ColdStartSource",
-  displayName: "Cold-Start Source",
-  pluralDisplayName: "Cold-Start Sources",
-  description: "A source used to bootstrap the in-memory triplestore at startup (K2.a projector directory, K3.a snapshot bundle, or K2.c firehose).",
+  displayName: "Cold Start Source",
+  pluralDisplayName: "Cold Start Sources",
+  description: "A cold-start ingestion source for the OxiGraph MemoryStore, representing one of the three substrate-anchored loading paths defined in ADR-2605190900 (K2.a projector directory, K3.a",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     sourceKind: str(),
-    sourceUri: str(),
-    adrStage: str(),
-    isActive: bool(),
+    sourcePath: str(),
+    recordCount: int(),
     loadedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isDefault: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -154,9 +153,9 @@ export const objColdStartSource = defineObject({
 
 export const objFirehoseStream = defineObject({
   apiName: "FirehoseStream",
-  displayName: "Jetstream Firehose Stream",
-  pluralDisplayName: "Jetstream Firehose Streams",
-  description: "A Jetstream-format WebSocket connection emitting com.etzhayyim.kg.* commits for live graph updates (K2.c path).",
+  displayName: "Firehose Stream",
+  pluralDisplayName: "Firehose Streams",
+  description: "A Jetstream-format WebSocket connection emitting com.etzhayyim.kg.* commits for live graph updates (K2.c path). Tracks connection lifecycle, backoff state, and commit throughput.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -164,13 +163,70 @@ export const objFirehoseStream = defineObject({
     entityId: str(),
     streamUrl: str(),
     connectionState: str(),
-    reconnectAttempt: int(),
     commitCount: int(),
     lastCommitAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    backoffAttempt: int(),
+    isEnabled: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objTriplestoreNode = defineObject({
+  apiName: "TriplestoreNode",
+  displayName: "Triplestore Node",
+  pluralDisplayName: "Triplestore Nodes",
+  description: "A subject or object node in the OxiGraph in-memory triplestore, representing a kg.node record from the etzhayyim Knowledge Graph projector output.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    iri: str(),
+    nodeType: str(),
+    predicateCount: int(),
+    ingestedAt: ts(),
+    isValidated: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objTriplestoreEdge = defineObject({
+  apiName: "TriplestoreEdge",
+  displayName: "Triplestore Edge",
+  pluralDisplayName: "Triplestore Edges",
+  description: "A predicate edge connecting two nodes in the OxiGraph triplestore, representing a kg.edge record with subject-predicate-object triple semantics.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    predicateIri: str(),
+    objectValue: str(),
+    ingestedAt: ts(),
+    isValidated: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -180,21 +236,24 @@ export const objSparqlEndpoint = defineObject({
   apiName: "SparqlEndpoint",
   displayName: "SPARQL Endpoint",
   pluralDisplayName: "SPARQL Endpoints",
-  description: "An HTTP surface exposing SPARQL 1.1 Protocol queries (SELECT, ASK, CONSTRUCT, DESCRIBE) over the in-memory graph.",
+  description: "The HTTP-exposed SPARQL 1.1 Protocol endpoint supporting SELECT, ASK, CONSTRUCT, and DESCRIBE operations. UPDATE keywords are rejected with HTTP 403.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     endpointPath: str(),
-    httpMethod: str(),
+    supportedMethods: str(),
     updateRejected: bool(),
-    queryCount: int(),
-    lastQueryAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    requestCount: int(),
+    lastRequestAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -204,28 +263,76 @@ export const objXrpcFacade = defineObject({
   apiName: "XrpcFacade",
   displayName: "XRPC Facade",
   pluralDisplayName: "XRPC Facades",
-  description: "ATProto XRPC endpoint conforming to the com.etzhayyim.kg.query lexicon, providing the same SPARQL behavior over a structured JSON envelope.",
+  description: "ATProto XRPC facade endpoint exposing com.etzhayyim.kg.query with the same SPARQL semantics, providing a lexicon-governed query interface over the Knowledge Graph.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    xrpcPath: str(),
     lexiconId: str(),
-    responseFormat: str(),
-    callCount: int(),
-    lastCallAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    facadePath: str(),
+    lexiconValidated: bool(),
+    requestCount: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkNodeHasEdge = defineLink({
-  apiName: "nodeHasEdge",
+export const linkSourceIngestsNode = defineLink({
+  apiName: "sourceIngestsNode",
+  one: {
+    object: objColdStartSource,
+    metadata: {
+      apiName: "ingestedNodes",
+      displayName: "ingestedNodes",
+      pluralDisplayName: "ingestedNodes",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objTriplestoreNode,
+    metadata: {
+      apiName: "ingestingSource",
+      displayName: "ingestingSource",
+      pluralDisplayName: "ingestingSource",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkSourceIngestsEdge = defineLink({
+  apiName: "sourceIngestsEdge",
+  one: {
+    object: objColdStartSource,
+    metadata: {
+      apiName: "ingestedEdges",
+      displayName: "ingestedEdges",
+      pluralDisplayName: "ingestedEdges",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objTriplestoreEdge,
+    metadata: {
+      apiName: "ingestingSource",
+      displayName: "ingestingSource",
+      pluralDisplayName: "ingestingSource",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkNodeConnectedByEdge = defineLink({
+  apiName: "nodeConnectedByEdge",
   one: {
     object: objTriplestoreNode,
     metadata: {
@@ -238,55 +345,32 @@ export const linkNodeHasEdge = defineLink({
   toMany: {
     object: objTriplestoreEdge,
     metadata: {
-      apiName: "subjectNode",
-      displayName: "subjectNode",
-      pluralDisplayName: "subjectNode",
+      apiName: "connectedNode",
+      displayName: "connectedNode",
+      pluralDisplayName: "connectedNode",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkColdStartSourceMaterializesNode = defineLink({
-  apiName: "coldStartSourceMaterializesNode",
-  one: {
-    object: objColdStartSource,
-    metadata: {
-      apiName: "materializedNodes",
-      displayName: "materializedNodes",
-      pluralDisplayName: "materializedNodes",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objTriplestoreNode,
-    metadata: {
-      apiName: "source",
-      displayName: "source",
-      pluralDisplayName: "source",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkFirehoseStreamFeedsNode = defineLink({
-  apiName: "firehoseStreamFeedsNode",
+export const linkFirehoseUpdatesNode = defineLink({
+  apiName: "firehoseUpdatesNode",
   one: {
     object: objFirehoseStream,
     metadata: {
-      apiName: "fedNodes",
-      displayName: "fedNodes",
-      pluralDisplayName: "fedNodes",
+      apiName: "updatedNodes",
+      displayName: "updatedNodes",
+      pluralDisplayName: "updatedNodes",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objTriplestoreNode,
     metadata: {
-      apiName: "stream",
-      displayName: "stream",
-      pluralDisplayName: "stream",
+      apiName: "updatingStream",
+      displayName: "updatingStream",
+      pluralDisplayName: "updatingStream",
       visibility: "NORMAL",
     },
   },
@@ -298,96 +382,81 @@ export const linkSparqlEndpointServesNode = defineLink({
   one: {
     object: objSparqlEndpoint,
     metadata: {
-      apiName: "queriedNodes",
-      displayName: "queriedNodes",
-      pluralDisplayName: "queriedNodes",
+      apiName: "servedNodes",
+      displayName: "servedNodes",
+      pluralDisplayName: "servedNodes",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objTriplestoreNode,
     metadata: {
-      apiName: "endpoint",
-      displayName: "endpoint",
-      pluralDisplayName: "endpoint",
+      apiName: "servingEndpoint",
+      displayName: "servingEndpoint",
+      pluralDisplayName: "servingEndpoint",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkXrpcFacadeDelegatesToEndpoint = defineLink({
-  apiName: "xrpcFacadeDelegatesToEndpoint",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "kgAppviewLexiconToRepositoryAnchor",
   one: {
-    object: objXrpcFacade,
+    object: extRepositoryAnchor as unknown as ObjectType,
     metadata: {
-      apiName: "delegatedEndpoints",
-      displayName: "delegatedEndpoints",
-      pluralDisplayName: "delegatedEndpoints",
+      apiName: "kgAppviewLexiconGovernedRecords",
+      displayName: "kgAppviewLexiconGovernedRecords",
+      pluralDisplayName: "kgAppviewLexiconGovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objSparqlEndpoint,
+    object: objColdStartSource,
     metadata: {
-      apiName: "facade",
-      displayName: "facade",
-      pluralDisplayName: "facade",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "repositoryAnchorId",
 });
 
-export const actionReloadProjectorDirectory = defineCreateObjectAction({
-  objectType: objColdStartSource,
-  apiName: "reload-projector-directory",
-  displayName: "Reload Projector Directory",
-  description: "Re-loads all kg.node and kg.edge JSON files from a kg-projector out/ directory into the OxiGraph MemoryStore (K2.a cold-start path).",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    sourceKind: reqStr(),
-    sourceUri: reqStr(),
-    adrStage: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
+export const linkToCanonicalParent = defineLink({
+  apiName: "kgAppviewLexiconToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "kgAppviewLexiconDomainItems",
+      displayName: "kgAppviewLexiconDomainItems",
+      pluralDisplayName: "kgAppviewLexiconDomainItems",
+      visibility: "NORMAL",
+    },
   },
-});
-
-export const actionReplaySnapshotBundle = defineCreateObjectAction({
-  objectType: objColdStartSource,
-  apiName: "replay-snapshot-bundle",
-  displayName: "Replay Snapshot Bundle",
-  description: "Replays a kg-projector bundle.jsonl (one record per line) into the triplestore as the K3.a substrate-anchored replay primitive.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    sourceKind: reqStr(),
-    sourceUri: reqStr(),
-    adrStage: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
+  toMany: {
+    object: objColdStartSource,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
   },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionConnectFirehoseStream = defineCreateObjectAction({
   objectType: objFirehoseStream,
   apiName: "connect-firehose-stream",
   displayName: "Connect Firehose Stream",
-  description: "Opens a Jetstream WebSocket connection to the configured wss:// URL and begins ingesting com.etzhayyim.kg.* commits with exponential-backoff reconnect.",
+  description: "Initiates a Jetstream WebSocket connection to the specified wss:// endpoint, enabling live com.etzhayyim.kg.* commit ingestion into the OxiGraph MemoryStore with exponential backof",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     streamUrl: reqStr(),
     connectionState: reqStr(),
-    reconnectAttempt: reqInt(),
+    commitCount: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -400,13 +469,51 @@ export const actionRejectSparqlUpdate = defineCreateObjectAction({
   objectType: objSparqlEndpoint,
   apiName: "reject-sparql-update",
   displayName: "Reject SPARQL Update",
-  description: "Enforces the read-only invariant by rejecting any SPARQL UPDATE keyword with HTTP 403.",
+  description: "Enforces the read-only SPARQL policy by rejecting any request containing UPDATE keywords (INSERT, DELETE, LOAD, CLEAR, DROP, GRAPH) with HTTP 403, preserving the ephemeral no-durab",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     endpointPath: reqStr(),
-    httpMethod: reqStr(),
+    supportedMethods: reqStr(),
     updateRejected: reqBool(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionReloadProjectorDirectory = defineCreateObjectAction({
+  objectType: objColdStartSource,
+  apiName: "reload-projector-directory",
+  displayName: "Reload Projector Directory",
+  description: "Re-ingests all kg.node and kg.edge records from the specified kg-projector out/ directory tree into the OxiGraph MemoryStore, replacing any previously loaded data (K2.a default beh",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    sourceKind: reqStr(),
+    sourcePath: reqStr(),
+    recordCount: reqInt(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionReplaySnapshotBundle = defineCreateObjectAction({
+  objectType: objColdStartSource,
+  apiName: "replay-snapshot-bundle",
+  displayName: "Replay Snapshot Bundle",
+  description: "Loads a kg-projector bundle.jsonl file (one record per line) into the MemoryStore as a substrate-anchored replay primitive (K3.a path), enabling deterministic state reconstruction.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    sourceKind: reqStr(),
+    sourcePath: reqStr(),
+    recordCount: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -419,13 +526,13 @@ export const actionValidateXrpcLexicon = defineCreateObjectAction({
   objectType: objXrpcFacade,
   apiName: "validate-xrpc-lexicon",
   displayName: "Validate XRPC Lexicon",
-  description: "Validates an incoming XRPC request envelope against the com.etzhayyim.kg.query lexicon schema before delegating to the SPARQL endpoint.",
+  description: "Runs lexicon validation against the com.etzhayyim.kg.query ATProto XRPC definition, computing a SHA-256 validation digest and updating the lexiconValidated flag to bind VALIDATE_ON",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    xrpcPath: reqStr(),
     lexiconId: reqStr(),
-    responseFormat: reqStr(),
+    facadePath: reqStr(),
+    lexiconValidated: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

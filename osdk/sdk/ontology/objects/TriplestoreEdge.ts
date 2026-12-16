@@ -1,6 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { ColdStartSource } from './ColdStartSource.js';
 import type { TriplestoreNode } from './TriplestoreNode.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -17,36 +18,39 @@ import type {
 
 export namespace TriplestoreEdge {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'edgeWeight'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'lastMaterializedAt'
-    | 'objectIri'
+    | 'ingestedAt'
+    | 'isValidated'
+    | 'objectValue'
+    | 'ontologyVerificationState'
     | 'predicateIri'
-    | 'subjectIri'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly subjectNode: $SingleLinkAccessor<TriplestoreNode>;
+    readonly connectedNode: $SingleLinkAccessor<TriplestoreNode>;
+    readonly ingestingSource: $SingleLinkAccessor<ColdStartSource>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'EdgeWeight'
+     *   display name: 'CreatedAt'
      */
-    readonly edgeWeight: $PropType['double'] | undefined;
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -74,15 +78,27 @@ export namespace TriplestoreEdge {
     /**
      *   property status: active
      *
-     *   display name: 'LastMaterializedAt'
+     *   display name: 'IngestedAt'
      */
-    readonly lastMaterializedAt: $PropType['timestamp'] | undefined;
+    readonly ingestedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ObjectIri'
+     *   display name: 'IsValidated'
      */
-    readonly objectIri: $PropType['string'] | undefined;
+    readonly isValidated: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ObjectValue'
+     */
+    readonly objectValue: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -92,9 +108,9 @@ export namespace TriplestoreEdge {
     /**
      *   property status: active
      *
-     *   display name: 'SubjectIri'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly subjectIri: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,8 +153,8 @@ export interface TriplestoreEdge extends $ObjectTypeDefinition {
     strictProps: TriplestoreEdge.StrictProps;
     requiredProps: 'entityId';
     apiName: 'TriplestoreEdge';
-    description: 'A predicate edge connecting two nodes, materialized from kg.edge records.';
-    displayName: 'Graph Edge';
+    description: 'A predicate edge connecting two nodes in the OxiGraph triplestore, representing a kg.edge record with subject-predicate-object triple semantics.';
+    displayName: 'Triplestore Edge';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,13 +162,14 @@ export interface TriplestoreEdge extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      subjectNode: $ObjectMetadata.Link<TriplestoreNode, false>;
+      connectedNode: $ObjectMetadata.Link<TriplestoreNode, false>;
+      ingestingSource: $ObjectMetadata.Link<ColdStartSource, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,15 +178,15 @@ export interface TriplestoreEdge extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreatedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'EdgeWeight'
+       *   display name: 'CreatedAt'
        */
-      edgeWeight: $PropertyDef<'double', 'nullable', 'single'>;
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,15 +214,27 @@ export interface TriplestoreEdge extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastMaterializedAt'
+       *   display name: 'IngestedAt'
        */
-      lastMaterializedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ingestedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ObjectIri'
+       *   display name: 'IsValidated'
        */
-      objectIri: $PropertyDef<'string', 'nullable', 'single'>;
+      isValidated: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ObjectValue'
+       */
+      objectValue: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -215,9 +244,9 @@ export interface TriplestoreEdge extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SubjectIri'
+       *   display name: 'RepositoryAnchorId'
        */
-      subjectIri: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

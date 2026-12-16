@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { TriplestoreNode } from './TriplestoreNode.js';
-import type { XrpcFacade } from './XrpcFacade.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,25 +17,33 @@ import type {
 
 export namespace SparqlEndpoint {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'endpointPath'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'httpMethod'
-    | 'lastQueryAt'
-    | 'queryCount'
+    | 'lastRequestAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'requestCount'
+    | 'supportedMethods'
     | 'updatedAt'
     | 'updateRejected'
     | 'validationDigest';
 
   export interface Links {
-    readonly facade: $SingleLinkAccessor<XrpcFacade>;
-    readonly queriedNodes: TriplestoreNode.ObjectSet;
+    readonly servedNodes: TriplestoreNode.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -76,21 +83,33 @@ export namespace SparqlEndpoint {
     /**
      *   property status: active
      *
-     *   display name: 'HttpMethod'
+     *   display name: 'LastRequestAt'
      */
-    readonly httpMethod: $PropType['string'] | undefined;
+    readonly lastRequestAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastQueryAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastQueryAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'QueryCount'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly queryCount: $PropType['integer'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RequestCount'
+     */
+    readonly requestCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SupportedMethods'
+     */
+    readonly supportedMethods: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +158,7 @@ export interface SparqlEndpoint extends $ObjectTypeDefinition {
     strictProps: SparqlEndpoint.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SparqlEndpoint';
-    description: 'An HTTP surface exposing SPARQL 1.1 Protocol queries (SELECT, ASK, CONSTRUCT, DESCRIBE) over the in-memory graph.';
+    description: 'The HTTP-exposed SPARQL 1.1 Protocol endpoint supporting SELECT, ASK, CONSTRUCT, and DESCRIBE operations. UPDATE keywords are rejected with HTTP 403.';
     displayName: 'SPARQL Endpoint';
     icon: {
       type: 'blueprint';
@@ -148,19 +167,24 @@ export interface SparqlEndpoint extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      facade: $ObjectMetadata.Link<XrpcFacade, false>;
-      queriedNodes: $ObjectMetadata.Link<TriplestoreNode, true>;
+      servedNodes: $ObjectMetadata.Link<TriplestoreNode, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,21 +224,33 @@ export interface SparqlEndpoint extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'HttpMethod'
+       *   display name: 'LastRequestAt'
        */
-      httpMethod: $PropertyDef<'string', 'nullable', 'single'>;
+      lastRequestAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastQueryAt'
+       *   display name: 'OntologyVerificationState'
        */
-      lastQueryAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'QueryCount'
+       *   display name: 'RepositoryAnchorId'
        */
-      queryCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RequestCount'
+       */
+      requestCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SupportedMethods'
+       */
+      supportedMethods: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
