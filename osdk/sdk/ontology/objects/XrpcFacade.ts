@@ -1,7 +1,6 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { SparqlEndpoint } from './SparqlEndpoint.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,30 +16,30 @@ import type {
 
 export namespace XrpcFacade {
   export type PropertyKeys =
-    | 'callCount'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
+    | 'facadePath'
     | 'governanceStatus'
-    | 'lastCallAt'
     | 'lexiconId'
-    | 'responseFormat'
+    | 'lexiconValidated'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'requestCount'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'xrpcPath';
+    | 'validationDigest';
 
-  export interface Links {
-    readonly delegatedEndpoints: SparqlEndpoint.ObjectSet;
-  }
+  export type Links = {};
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CallCount'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly callCount: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -68,15 +67,15 @@ export namespace XrpcFacade {
     /**
      *   property status: active
      *
-     *   display name: 'GovernanceStatus'
+     *   display name: 'FacadePath'
      */
-    readonly governanceStatus: $PropType['string'] | undefined;
+    readonly facadePath: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastCallAt'
+     *   display name: 'GovernanceStatus'
      */
-    readonly lastCallAt: $PropType['timestamp'] | undefined;
+    readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -86,9 +85,27 @@ export namespace XrpcFacade {
     /**
      *   property status: active
      *
-     *   display name: 'ResponseFormat'
+     *   display name: 'LexiconValidated'
      */
-    readonly responseFormat: $PropType['string'] | undefined;
+    readonly lexiconValidated: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RequestCount'
+     */
+    readonly requestCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -101,12 +118,6 @@ export namespace XrpcFacade {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'XrpcPath'
-     */
-    readonly xrpcPath: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -137,7 +148,7 @@ export interface XrpcFacade extends $ObjectTypeDefinition {
     strictProps: XrpcFacade.StrictProps;
     requiredProps: 'entityId';
     apiName: 'XrpcFacade';
-    description: 'ATProto XRPC endpoint conforming to the com.etzhayyim.kg.query lexicon, providing the same SPARQL behavior over a structured JSON envelope.';
+    description: 'ATProto XRPC facade endpoint exposing com.etzhayyim.kg.query with the same SPARQL semantics, providing a lexicon-governed query interface over the Knowledge Graph.';
     displayName: 'XRPC Facade';
     icon: {
       type: 'blueprint';
@@ -146,14 +157,12 @@ export interface XrpcFacade extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
-    links: {
-      delegatedEndpoints: $ObjectMetadata.Link<SparqlEndpoint, true>;
-    };
+    links: {};
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
@@ -161,9 +170,9 @@ export interface XrpcFacade extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CallCount'
+       *   display name: 'CanonicalTargetId'
        */
-      callCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,15 +200,15 @@ export interface XrpcFacade extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GovernanceStatus'
+       *   display name: 'FacadePath'
        */
-      governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      facadePath: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastCallAt'
+       *   display name: 'GovernanceStatus'
        */
-      lastCallAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,9 +218,27 @@ export interface XrpcFacade extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ResponseFormat'
+       *   display name: 'LexiconValidated'
        */
-      responseFormat: $PropertyDef<'string', 'nullable', 'single'>;
+      lexiconValidated: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RequestCount'
+       */
+      requestCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -224,12 +251,6 @@ export interface XrpcFacade extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'XrpcPath'
-       */
-      xrpcPath: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.XrpcFacade';
     status: 'ACTIVE';

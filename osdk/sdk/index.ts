@@ -13,6 +13,8 @@ export * as $Interfaces from './ontology/interfaces.js';
 export {
   ColdStartSource,
   FirehoseStream,
+  RepositoryAnchor,
+  SekaiShushuDomain,
   SparqlEndpoint,
   TriplestoreEdge,
   TriplestoreNode,

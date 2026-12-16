@@ -11,10 +11,22 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace connectFirehoseStream {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    backoffAttempt: {
+      displayName: 'BackoffAttempt';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     commitCount: {
       displayName: 'CommitCount';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'integer';
     };
     connectionState: {
@@ -53,17 +65,29 @@ export namespace connectFirehoseStream {
       nullable: false;
       type: 'string';
     };
+    isEnabled: {
+      displayName: 'IsEnabled';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
     lastCommitAt: {
       displayName: 'LastCommitAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
     };
-    reconnectAttempt: {
-      displayName: 'ReconnectAttempt';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
-      type: 'integer';
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     streamUrl: {
       displayName: 'StreamUrl';
@@ -86,10 +110,14 @@ export namespace connectFirehoseStream {
   };
 
   /**
-   * Opens a Jetstream WebSocket connection to the configured wss:// URL and begins ingesting com.etzhayyim.kg.* commits with exponential-backoff reconnect.
+   * Initiates a Jetstream WebSocket connection to the specified wss:// endpoint, enabling live com.etzhayyim.kg.* commit ingestion into the OxiGraph MemoryStore with exponential backof
    */
   export interface Params {
-    readonly commitCount?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly backoffAttempt?: ActionParam.PrimitiveType<'integer'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly commitCount: ActionParam.PrimitiveType<'integer'>;
 
     readonly connectionState: ActionParam.PrimitiveType<'string'>;
 
@@ -103,9 +131,13 @@ export namespace connectFirehoseStream {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
+    readonly isEnabled?: ActionParam.PrimitiveType<'boolean'> | null;
+
     readonly lastCommitAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly reconnectAttempt: ActionParam.PrimitiveType<'integer'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly streamUrl: ActionParam.PrimitiveType<'string'>;
 
@@ -117,7 +149,7 @@ export namespace connectFirehoseStream {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Opens a Jetstream WebSocket connection to the configured wss:// URL and begins ingesting com.etzhayyim.kg.* commits with exponential-backoff reconnect.
+     * Initiates a Jetstream WebSocket connection to the specified wss:// endpoint, enabling live com.etzhayyim.kg.* commit ingestion into the OxiGraph MemoryStore with exponential backof
      */
     applyAction<OP extends ApplyActionOptions>(
       args: connectFirehoseStream.Params,
@@ -132,21 +164,25 @@ export namespace connectFirehoseStream {
 }
 
 /**
- * Opens a Jetstream WebSocket connection to the configured wss:// URL and begins ingesting com.etzhayyim.kg.* commits with exponential-backoff reconnect.
+ * Initiates a Jetstream WebSocket connection to the specified wss:// endpoint, enabling live com.etzhayyim.kg.* commit ingestion into the OxiGraph MemoryStore with exponential backof
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} [commitCount]
+ * @param {ActionParam.PrimitiveType<"integer">} [backoffAttempt]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"integer">} commitCount
  * @param {ActionParam.PrimitiveType<"string">} connectionState
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"boolean">} [isEnabled]
  * @param {ActionParam.PrimitiveType<"timestamp">} [lastCommitAt]
- * @param {ActionParam.PrimitiveType<"integer">} reconnectAttempt
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} streamUrl
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -154,7 +190,7 @@ export namespace connectFirehoseStream {
 export interface connectFirehoseStream extends ActionDefinition<connectFirehoseStream.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'connectFirehoseStream';
-    description: 'Opens a Jetstream WebSocket connection to the configured wss:// URL and begins ingesting com.etzhayyim.kg.* commits with exponential-backoff reconnect.';
+    description: 'Initiates a Jetstream WebSocket connection to the specified wss:// endpoint, enabling live com.etzhayyim.kg.* commit ingestion into the OxiGraph MemoryStore with exponential backof';
     displayName: 'Connect Firehose Stream';
     modifiedEntities: {
       FirehoseStream: {

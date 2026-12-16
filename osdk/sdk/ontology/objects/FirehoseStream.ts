@@ -17,6 +17,8 @@ import type {
 
 export namespace FirehoseStream {
   export type PropertyKeys =
+    | 'backoffAttempt'
+    | 'canonicalTargetId'
     | 'commitCount'
     | 'connectionState'
     | 'createdAt'
@@ -24,17 +26,31 @@ export namespace FirehoseStream {
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
+    | 'isEnabled'
     | 'lastCommitAt'
-    | 'reconnectAttempt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'streamUrl'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly fedNodes: TriplestoreNode.ObjectSet;
+    readonly updatedNodes: TriplestoreNode.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'BackoffAttempt'
+     */
+    readonly backoffAttempt: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -80,15 +96,27 @@ export namespace FirehoseStream {
     /**
      *   property status: active
      *
+     *   display name: 'IsEnabled'
+     */
+    readonly isEnabled: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'LastCommitAt'
      */
     readonly lastCommitAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ReconnectAttempt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly reconnectAttempt: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,8 +165,8 @@ export interface FirehoseStream extends $ObjectTypeDefinition {
     strictProps: FirehoseStream.StrictProps;
     requiredProps: 'entityId';
     apiName: 'FirehoseStream';
-    description: 'A Jetstream-format WebSocket connection emitting com.etzhayyim.kg.* commits for live graph updates (K2.c path).';
-    displayName: 'Jetstream Firehose Stream';
+    description: 'A Jetstream-format WebSocket connection emitting com.etzhayyim.kg.* commits for live graph updates (K2.c path). Tracks connection lifecycle, backoff state, and commit throughput.';
+    displayName: 'Firehose Stream';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,18 +174,30 @@ export interface FirehoseStream extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      fedNodes: $ObjectMetadata.Link<TriplestoreNode, true>;
+      updatedNodes: $ObjectMetadata.Link<TriplestoreNode, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'BackoffAttempt'
+       */
+      backoffAttempt: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,15 +243,27 @@ export interface FirehoseStream extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'IsEnabled'
+       */
+      isEnabled: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'LastCommitAt'
        */
       lastCommitAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ReconnectAttempt'
+       *   display name: 'OntologyVerificationState'
        */
-      reconnectAttempt: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -1,8 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { TriplestoreEdge } from './TriplestoreEdge.js';
 import type { ColdStartSource } from './ColdStartSource.js';
+import type { TriplestoreEdge } from './TriplestoreEdge.js';
 import type { FirehoseStream } from './FirehoseStream.js';
 import type { SparqlEndpoint } from './SparqlEndpoint.js';
 import type {
@@ -20,27 +20,36 @@ import type {
 
 export namespace TriplestoreNode {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
+    | 'ingestedAt'
     | 'iri'
-    | 'label'
-    | 'lastMaterializedAt'
+    | 'isValidated'
     | 'nodeType'
+    | 'ontologyVerificationState'
     | 'predicateCount'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly endpoint: $SingleLinkAccessor<SparqlEndpoint>;
+    readonly ingestingSource: $SingleLinkAccessor<ColdStartSource>;
     readonly outgoingEdges: TriplestoreEdge.ObjectSet;
-    readonly source: $SingleLinkAccessor<ColdStartSource>;
-    readonly stream: $SingleLinkAccessor<FirehoseStream>;
+    readonly servingEndpoint: $SingleLinkAccessor<SparqlEndpoint>;
+    readonly updatingStream: $SingleLinkAccessor<FirehoseStream>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,21 +83,21 @@ export namespace TriplestoreNode {
     /**
      *   property status: active
      *
+     *   display name: 'IngestedAt'
+     */
+    readonly ingestedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'Iri'
      */
     readonly iri: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Label'
+     *   display name: 'IsValidated'
      */
-    readonly label: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'LastMaterializedAt'
-     */
-    readonly lastMaterializedAt: $PropType['timestamp'] | undefined;
+    readonly isValidated: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -98,9 +107,21 @@ export namespace TriplestoreNode {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'PredicateCount'
      */
     readonly predicateCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -143,8 +164,8 @@ export interface TriplestoreNode extends $ObjectTypeDefinition {
     strictProps: TriplestoreNode.StrictProps;
     requiredProps: 'entityId';
     apiName: 'TriplestoreNode';
-    description: 'A subject or object node materialized in the OxiGraph in-memory triplestore from kg.node records.';
-    displayName: 'Graph Node';
+    description: 'A subject or object node in the OxiGraph in-memory triplestore, representing a kg.node record from the etzhayyim Knowledge Graph projector output.';
+    displayName: 'Triplestore Node';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -152,21 +173,27 @@ export interface TriplestoreNode extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      endpoint: $ObjectMetadata.Link<SparqlEndpoint, false>;
+      ingestingSource: $ObjectMetadata.Link<ColdStartSource, false>;
       outgoingEdges: $ObjectMetadata.Link<TriplestoreEdge, true>;
-      source: $ObjectMetadata.Link<ColdStartSource, false>;
-      stream: $ObjectMetadata.Link<FirehoseStream, false>;
+      servingEndpoint: $ObjectMetadata.Link<SparqlEndpoint, false>;
+      updatingStream: $ObjectMetadata.Link<FirehoseStream, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,21 +227,21 @@ export interface TriplestoreNode extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'IngestedAt'
+       */
+      ingestedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'Iri'
        */
       iri: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Label'
+       *   display name: 'IsValidated'
        */
-      label: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'LastMaterializedAt'
-       */
-      lastMaterializedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      isValidated: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -224,9 +251,21 @@ export interface TriplestoreNode extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'PredicateCount'
        */
       predicateCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

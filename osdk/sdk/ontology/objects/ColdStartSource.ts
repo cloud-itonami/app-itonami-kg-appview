@@ -2,6 +2,9 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { TriplestoreNode } from './TriplestoreNode.js';
+import type { TriplestoreEdge } from './TriplestoreEdge.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,30 +20,36 @@ import type {
 
 export namespace ColdStartSource {
   export type PropertyKeys =
-    | 'adrStage'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isActive'
+    | 'isDefault'
     | 'loadedAt'
+    | 'ontologyVerificationState'
+    | 'recordCount'
+    | 'repositoryAnchorId'
     | 'sourceKind'
-    | 'sourceUri'
+    | 'sourcePath'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly materializedNodes: TriplestoreNode.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly ingestedEdges: TriplestoreEdge.ObjectSet;
+    readonly ingestedNodes: TriplestoreNode.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AdrStage'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly adrStage: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,9 +83,9 @@ export namespace ColdStartSource {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'IsDefault'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly isDefault: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -86,15 +95,33 @@ export namespace ColdStartSource {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RecordCount'
+     */
+    readonly recordCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'SourceKind'
      */
     readonly sourceKind: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceUri'
+     *   display name: 'SourcePath'
      */
-    readonly sourceUri: $PropType['string'] | undefined;
+    readonly sourcePath: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,8 +164,8 @@ export interface ColdStartSource extends $ObjectTypeDefinition {
     strictProps: ColdStartSource.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ColdStartSource';
-    description: 'A source used to bootstrap the in-memory triplestore at startup (K2.a projector directory, K3.a snapshot bundle, or K2.c firehose).';
-    displayName: 'Cold-Start Source';
+    description: 'A cold-start ingestion source for the OxiGraph MemoryStore, representing one of the three substrate-anchored loading paths defined in ADR-2605190900 (K2.a projector directory, K3.a';
+    displayName: 'Cold Start Source';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,13 +173,16 @@ export interface ColdStartSource extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      materializedNodes: $ObjectMetadata.Link<TriplestoreNode, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      ingestedEdges: $ObjectMetadata.Link<TriplestoreEdge, true>;
+      ingestedNodes: $ObjectMetadata.Link<TriplestoreNode, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,9 +191,9 @@ export interface ColdStartSource extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AdrStage'
+       *   display name: 'CanonicalTargetId'
        */
-      adrStage: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,9 +227,9 @@ export interface ColdStartSource extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'IsDefault'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isDefault: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,15 +239,33 @@ export interface ColdStartSource extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RecordCount'
+       */
+      recordCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'SourceKind'
        */
       sourceKind: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceUri'
+       *   display name: 'SourcePath'
        */
-      sourceUri: $PropertyDef<'string', 'nullable', 'single'>;
+      sourcePath: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
